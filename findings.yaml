@@ -1,0 +1,89 @@
+file: train.csv
+rows_in_file: 1039
+unique_records: 1000
+id_range: R00001-R01000
+blank_cells: 0
+findings:
+  - id: duplicate_rows
+    column: record_id
+    problem: 39 record ids appear twice as identical adjacent rows.
+    count: 39
+    ids:
+      - R00031
+      - R00058
+      - R00083
+      - R00112
+      - R00132
+      - R00133
+      - R00176
+      - R00178
+      - R00205
+      - R00243
+      - R00248
+      - R00275
+      - R00294
+      - R00343
+      - R00352
+      - R00406
+      - R00431
+      - R00478
+      - R00484
+      - R00520
+      - R00526
+      - R00537
+      - R00547
+      - R00584
+      - R00589
+      - R00601
+      - R00606
+      - R00607
+      - R00617
+      - R00640
+      - R00766
+      - R00786
+      - R00791
+      - R00801
+      - R00822
+      - R00905
+      - R00912
+      - R00927
+      - R00969
+  - id: screen_hours_unit_depends_on_circle
+    column: screen_hours
+    problem: >
+      Rural values are minutes (integers 30-720, equal to 0.5-12.0 hours).
+      Urban and Semi-urban values are hours (0.6-12.0).
+    rural_rows: 537
+    other_rows: 502
+  - id: video_longer_than_screen
+    columns: [video_minutes, screen_hours]
+    problem: >
+      Video time exceeds screen-on time for 165 unique records,
+      after treating Rural screen_hours as minutes.
+    count: 165
+  - id: gb_per_day_scale
+    columns: [gb_per_day, gb_from_monthly_bill]
+    problem: >
+      gb_per_day matches the monthly bill within 5 percent on 960 records,
+      so it is not a per-day quantity. 13 records are about ten times the bill.
+    matches_within_5_percent: 960
+    off_by_about_10x:
+      - R00104
+      - R00123
+      - R00224
+      - R00281
+      - R00315
+      - R00380
+      - R00417
+      - R00570
+      - R00805
+      - R00845
+      - R00919
+      - R00933
+      - R00944
+  - id: missing_dates
+    column: date
+    problem: No rows on these dates inside 2026-01-01 to 2026-06-30.
+    dates:
+      - 2026-01-12
+      - 2026-04-28
