@@ -109,7 +109,10 @@ print(df.describe())
 print(df["circle"].value_counts())
 print(df["phone_tier"].value_counts())
 data_hash = get_data_hash("data/raw/train.csv")
-
+best_mae = float("inf")
+best_model = None
+best_run_id = None
+best_model_name = None
 for name, model in get_models().items():
 
     with mlflow.start_run(run_name=name):
@@ -129,6 +132,11 @@ for name, model in get_models().items():
         mlflow.log_param("model_name", name)
         mlflow.log_params(model.get_params())
         mlflow.log_metric("mae", mae)
+        if mae < best_mae:
+            best_mae = mae
+            best_model = pipeline
+            best_run_id = mlflow.active_run().info.run_id
+            best_model_name = name
 
         print(name, "MAE:", mae)
         
@@ -152,3 +160,31 @@ print("\nPossible stuck sensor:")
 print(df.groupby("date")["age"].agg(
     ["min", "max", "count"]
 ).query("min == 64 and max == 64"))
+print("\nBest model:", best_model_name)
+print("Best MAE:", best_mae)
+print("Best run ID:", best_run_id)
+with mlflow.start_run(run_id=best_run_id):
+    model_info = mlflow.sklearn.log_model(
+        sk_model=best_model,
+        name="model",
+        serialization_format="cloudpickle"
+    )
+    registered_model = mlflow.register_model(
+    model_uri=model_info.model_uri,
+    name=MODEL_NAME
+)
+
+print("Registered model:", MODEL_NAME)
+print("Model version:", registered_model.version)
+client = MlflowClient()
+
+client.set_registered_model_alias(
+    MODEL_NAME,
+    "champion",
+    registered_model.version
+)
+
+print("Champion alias assigned successfully")
+joblib.dump(best_model, "models/model.joblib")
+
+print("Model saved successfully")
