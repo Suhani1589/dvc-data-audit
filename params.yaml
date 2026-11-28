@@ -1,0 +1,9 @@
+paths:
+  train: data/raw/train.csv
+  later: data/raw/later.csv
+  holdout: data/raw/holdout_features.csv
+columns:
+  id: record_id
+  date: date
+  group: circle
+  target: gb_per_day
