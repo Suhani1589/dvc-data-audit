@@ -1,5 +1,4 @@
-
-name: MP207 CI
+﻿name: MP207 CI
 
 on:
   push:
@@ -29,4 +28,5 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run automated tests
-        run: PYTHONPATH=src python -m unittest discover -s tests -v
+        run: |
+          python -m pytest tests -v

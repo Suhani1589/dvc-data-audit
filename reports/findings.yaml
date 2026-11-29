@@ -1,15 +1,6 @@
-# MP207 findings --- fill in every value, keep every key.
-# The marking tool reads this file. Write null only where the comment says so.
-# Use the exact column names and group values from your data files.
-# Data section filled by the data checks in src/mp207/checks.py.
-# tracking and monitoring stay null until the model lead and the ops lead fill them.
-
-group_id: "G014"          # your group id, e.g. "G042"
-problem_id: "MP207"
-
+group_id: G014
+problem_id: MP207
 data_issues:
-  # For each of the 7 kinds: present: true or false.
-  # If present is false, leave the other values as null.
   leaking_column:
     present: true
     column: gb_from_monthly_bill
@@ -17,35 +8,32 @@ data_issues:
     present: true
     column: screen_hours
     group_value: Rural
-    factor: 60             # wrong value = right value x factor
+    factor: 60
   sentinel_value:
     present: false
     column: null
-    value: null            # the special number typed instead of a blank
-    count: null            # how many rows have it
+    value: null
+    count: null
   duplicate_rows:
     present: true
-    count: 39              # number of EXTRA copies (rows you would delete)
+    count: 39
   stuck_sensor:
     present: true
     column: age
-    start_date: "2026-02-20"  # first date with the stuck value, YYYY-MM-DD
-    end_date: "2026-03-13"    # last date with the stuck value, YYYY-MM-DD
+    start_date: '2026-02-20'
+    end_date: '2026-03-13'
   target_typos:
     present: true
-    count: 13              # rows whose target was typed 10 times too big
+    count: 13
   spelling_variants:
     present: false
     column: null
-    true_levels: null      # how many real categories there are after cleaning
-
+    true_levels: null
 tracking:
-  experiment_name: null
-  best_run_id: null        # the MLflow run id of your v1 model
-  registered_model_name: null
-  champion_version: null
-
-
+  experiment_name: MP207-G014
+  best_run_id: af9fe70830064c33954b5cecddccf90d
+  registered_model_name: mp207_g014
+  champion_version: 2
 monitoring:
   psi:
     age: 0.047683469805785854
@@ -54,16 +42,12 @@ monitoring:
     plan_gb_limit: 7.282961042883857
     video_minutes: 0.0433214100920778
     wifi_hours: 0.023774112137683826
-
   most_drifted_column: plan_gb_limit
-
   mae_by_group:
-    'Urban': null
-    'Semi-urban': null
-    'Rural': null
-
-  worst_served_group: null
-  mae_v1_on_check: null
-  mae_v2_on_check: null
-  decision: null
-
+    Rural: 0.8938340697575965
+    Semi-urban: 0.8705522425838853
+    Urban: 2.7606990332896513
+  worst_served_group: Urban
+  mae_v1_on_check: 1.561025840359949
+  mae_v2_on_check: 0.6345474667227835
+  decision: promote_v2

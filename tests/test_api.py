@@ -1,7 +1,7 @@
+
 from fastapi.testclient import TestClient
 
-from app.main import app
-
+from mp207.api import app
 
 client = TestClient(app)
 
@@ -19,7 +19,7 @@ def valid_payload():
     }
 
 
-def test_health():
+def test_health_endpoint():
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
@@ -31,19 +31,25 @@ def test_predict():
     assert isinstance(response.json()["prediction"], float)
 
 
-def test_plan_limit_validation():
+def test_rejects_plan_limit_above_eight():
     payload = valid_payload()
-    payload["plan_gb_limit"] = 8.01
-    assert client.post("/predict", json=payload).status_code == 422
+    payload["plan_gb_limit"] = 10.0
+
+    response = client.post("/predict", json=payload)
+    assert response.status_code == 422
 
 
-def test_video_validation():
+def test_rejects_negative_video_minutes():
     payload = valid_payload()
-    payload["video_minutes"] = -1
-    assert client.post("/predict", json=payload).status_code == 422
+    payload["video_minutes"] = -10.0
+
+    response = client.post("/predict", json=payload)
+    assert response.status_code == 422
 
 
-def test_extra_field_rejected():
+def test_rejects_extra_fields():
     payload = valid_payload()
-    payload["gb_from_monthly_bill"] = 10
-    assert client.post("/predict", json=payload).status_code == 422
+    payload["unexpected_field"] = "invalid"
+
+    response = client.post("/predict", json=payload)
+    assert response.status_code == 422

@@ -1,51 +1,72 @@
-import pandas as pd
+
+"""Generate holdout predictions using the MLflow champion model."""
+
+from pathlib import Path
+
 import mlflow
 import mlflow.sklearn
-from pathlib import Path
-import yaml
-with open("params.yaml", "r") as f:
-    config = yaml.safe_load(f)
-mlflow.set_tracking_uri(config["mlflow"]["tracking_uri"])
-mlflow.set_registry_uri(config["mlflow"]["tracking_uri"])
+import pandas as pd
 
-MODEL_NAME = config["mlflow"]["registered_model_name"]
-ALIAS = config["mlflow"]["alias"]
-FEATURES = [
-    "age",
-    "screen_hours",
-    "apps_installed",
-    "plan_gb_limit",
-    "video_minutes",
-    "wifi_hours",
-    "phone_tier",
-    "circle"
-]
+from mp207.checks import load_params
+from mp207.train import FEATURES
 
-# Load champion model
-model = mlflow.sklearn.load_model(
-    f"models:/{MODEL_NAME}@{ALIAS}"
-)
 
-# Load holdout dataset
-df = pd.read_csv(config["data"]["holdout"])
+def main():
+    root = Path.cwd()
+    params = load_params()
 
-# Generate predictions
-predictions = model.predict(df[FEATURES])
+    mlflow.set_tracking_uri("sqlite:///mlflow.db")
+    mlflow.set_registry_uri("sqlite:///mlflow.db")
 
-# Create output dataframe
-output = pd.DataFrame({
-    "record_id": df["record_id"],
-    "prediction": predictions
-})
+    model_uri = "models:/mp207_g014@champion"
+    model = mlflow.sklearn.load_model(model_uri)
 
-# Save predictions
-Path("predictions").mkdir(exist_ok=True)
+    holdout_path = root / params["paths"]["holdout"]
+    holdout = pd.read_csv(holdout_path)
 
-output.to_csv(
-    config["output"]["predictions"],
-    index=False
-)
+    missing = [
+        column for column in FEATURES
+        if column not in holdout.columns
+    ]
 
-print("Predictions generated successfully")
-print("Total predictions:", len(output))
-print(output.head())
+    if missing:
+        raise ValueError(
+            f"Missing required model features: {missing}"
+        )
+
+    predictions = model.predict(holdout[FEATURES])
+
+    output = pd.DataFrame({
+        "record_id": holdout["record_id"],
+        "prediction": predictions,
+    })
+
+    output_dir = root / "predictions"
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    output_path = output_dir / "holdout_predictions.csv"
+    output.to_csv(output_path, index=False)
+
+    saved = pd.read_csv(output_path)
+
+    assert len(saved) == len(holdout) == 250
+    assert saved.columns.tolist() == [
+        "record_id",
+        "prediction",
+    ]
+    assert saved["record_id"].is_unique
+    assert saved["prediction"].notna().all()
+
+    print("Champion model:", model_uri)
+    print("Holdout rows predicted:", len(saved))
+    print("Output columns:", saved.columns.tolist())
+    print(
+        "Missing predictions:",
+        saved["prediction"].isna().sum(),
+    )
+    print("Saved file:", output_path)
+    print(saved.head().to_string(index=False))
+
+
+if __name__ == "__main__":
+    main()
