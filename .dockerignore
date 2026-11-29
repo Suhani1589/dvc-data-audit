@@ -1,5 +1,25 @@
-﻿.git/
+.git/
 .venv/
 __pycache__/
 .pytest_cache/
 *.pyc
+
+# Files not needed by the prediction API
+data/
+predictions/
+tests/
+reports/
+notebooks/
+*.zip
+*.csv
+
+
+# Keep only the G014 champion model for the API
+mlruns/*
+!mlruns/2/
+mlruns/2/*
+!mlruns/2/models/
+mlruns/2/models/*
+!mlruns/2/models/m-51b8936dd5414894884075b6c660504c/
+mlruns/2/models/m-51b8936dd5414894884075b6c660504c/*
+!mlruns/2/models/m-51b8936dd5414894884075b6c660504c/artifacts/

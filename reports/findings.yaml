@@ -31,7 +31,7 @@ data_issues:
     true_levels: null
 tracking:
   experiment_name: MP207-G014
-  best_run_id: af9fe70830064c33954b5cecddccf90d
+  best_run_id: 1d5dc5748a1e45fda75a475ac2e2398d
   registered_model_name: mp207_g014
   champion_version: 2
 monitoring:
@@ -45,7 +45,7 @@ monitoring:
   most_drifted_column: plan_gb_limit
   mae_by_group:
     Rural: 0.8938340697575965
-    Semi-urban: 0.8705522425838853
+    Semi-urban: 0.8705522425838855
     Urban: 2.7606990332896513
   worst_served_group: Urban
   mae_v1_on_check: 1.561025840359949
