@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mp207-api
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: mp207-api
+  template:
+    metadata:
+      labels:
+        app: mp207-api
+    spec:
+      containers:
+        - name: mp207-api
+          image: mp207-api:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10

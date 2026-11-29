@@ -1,0 +1,9 @@
+paths:
+  train: data/raw/train.csv
+  later: data/raw/later.csv
+  holdout: data/raw/holdout_features.csv
+  model: models/model.joblib
+
+model:
+  random_state: 42
+  test_size: 0.2
