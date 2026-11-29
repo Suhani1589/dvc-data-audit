@@ -45,20 +45,25 @@ tracking:
   registered_model_name: null
   champion_version: null
 
+
 monitoring:
-  psi:                     # cleaned train.csv vs later.csv, 10 bins
-    age: null
-    screen_hours: null
-    apps_installed: null
-    plan_gb_limit: null
-    video_minutes: null
-    wifi_hours: null
-  most_drifted_feature: null
-  mae_by_group:            # v1 on later.csv, per value of circle
+  psi:
+    age: 0.047683469805785854
+    screen_hours: 0.037575937180656584
+    apps_installed: 0.028190477329832313
+    plan_gb_limit: 7.282961042883857
+    video_minutes: 0.0433214100920778
+    wifi_hours: 0.023774112137683826
+
+  most_drifted_column: plan_gb_limit
+
+  mae_by_group:
     'Urban': null
     'Semi-urban': null
     'Rural': null
+
   worst_served_group: null
-  mae_v1_on_check: null    # v1 on the last 30% of later.csv (by date)
-  mae_v2_on_check: null    # v2 on the same rows
-  decision: null           # promote or keep
+  mae_v1_on_check: null
+  mae_v2_on_check: null
+  decision: null
+
