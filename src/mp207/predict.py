@@ -2,12 +2,14 @@ import pandas as pd
 import mlflow
 import mlflow.sklearn
 from pathlib import Path
+import yaml
+with open("params.yaml", "r") as f:
+    config = yaml.safe_load(f)
+mlflow.set_tracking_uri(config["mlflow"]["tracking_uri"])
+mlflow.set_registry_uri(config["mlflow"]["tracking_uri"])
 
-mlflow.set_tracking_uri("sqlite:///mlflow.db")
-mlflow.set_registry_uri("sqlite:///mlflow.db")
-
-MODEL_NAME = "MP207-Data-Usage"
-
+MODEL_NAME = config["mlflow"]["registered_model_name"]
+ALIAS = config["mlflow"]["alias"]
 FEATURES = [
     "age",
     "screen_hours",
@@ -21,11 +23,11 @@ FEATURES = [
 
 # Load champion model
 model = mlflow.sklearn.load_model(
-    f"models:/{MODEL_NAME}@champion"
+    f"models:/{MODEL_NAME}@{ALIAS}"
 )
 
 # Load holdout dataset
-df = pd.read_csv("data/raw/holdout_features.csv")
+df = pd.read_csv(config["data"]["holdout"])
 
 # Generate predictions
 predictions = model.predict(df[FEATURES])
@@ -40,7 +42,7 @@ output = pd.DataFrame({
 Path("predictions").mkdir(exist_ok=True)
 
 output.to_csv(
-    "predictions/holdout_predictions.csv",
+    config["output"]["predictions"],
     index=False
 )
 

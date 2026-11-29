@@ -40,7 +40,7 @@ CATEGORICAL_FEATURES = [
 ]
 
 FEATURES = NUMERICAL_FEATURES + CATEGORICAL_FEATURES
-TARGET = "gb_per_day"
+TARGET = config["training"]["target"]
 
 
 def get_data_hash(path):
@@ -64,30 +64,25 @@ def build_preprocessor():
         ("categorical", categorical_pipeline, CATEGORICAL_FEATURES)
     ])
 
-
+with open("params.yaml", "r") as f:
+    config = yaml.safe_load(f)
 def get_models():
     return {
-        "LinearRegression": LinearRegression(),
-
-        "RandomForest": RandomForestRegressor(
-            n_estimators=100,
-            max_depth=10,
-            random_state=42
+        "LinearRegression": LinearRegression(
+            **config["models"]["LinearRegression"]
         ),
-
+        "RandomForest": RandomForestRegressor(
+            **config["models"]["RandomForest"]
+        ),
         "GradientBoosting": GradientBoostingRegressor(
-            n_estimators=100,
-            learning_rate=0.1,
-            max_depth=3,
-            random_state=42
+            **config["models"]["GradientBoosting"]
         )
     }
-
 
 print("MLflow setup successful")
 print("Preprocessing setup successful")
 print("Models initialized:", list(get_models().keys()))
-df = pd.read_csv("data/raw/train.csv")
+df = pd.read_csv(config["data"]["train"])
 df = df.drop_duplicates().reset_index(drop=True)
 mask = df["date"].between("2026-02-20", "2026-03-13")
 df.loc[mask & (df["age"] == 64), "age"] = np.nan
@@ -97,7 +92,10 @@ X = df[FEATURES]
 y = df[TARGET]
 
 X_train, X_val, y_train, y_val = train_test_split(
-    X, y, test_size=0.2, random_state=42
+    X,
+    y,
+    test_size=config["training"]["test_size"],
+    random_state=config["training"]["random_state"]
 )
 print("Missing values:")
 print(df.isnull().sum())
@@ -185,6 +183,6 @@ client.set_registered_model_alias(
 )
 
 print("Champion alias assigned successfully")
-joblib.dump(best_model, "models/model.joblib")
+joblib.dump(best_model, config["output"]["model"])
 
 print("Model saved successfully")

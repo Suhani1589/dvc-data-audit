@@ -1,0 +1,40 @@
+group_id: G014
+problem_id: MP207
+
+data:
+  train: data/raw/train.csv
+  later: data/raw/later.csv
+  holdout: data/raw/holdout_features.csv
+
+training:
+  target: gb_per_day
+  test_size: 0.2
+  random_state: 42
+
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment_name: MP207-Mobile-Data
+  registered_model_name: MP207-Data-Usage
+  alias: champion
+
+output:
+  model: models/model.joblib
+  predictions: predictions/holdout_predictions.csv
+
+monitoring:
+  psi_bins: 10
+  retrain_fraction: 0.7
+  improvement_threshold: 0.15
+models:
+  LinearRegression: {}
+
+  RandomForest:
+    n_estimators: 100
+    max_depth: 10
+    random_state: 42
+
+  GradientBoosting:
+    n_estimators: 100
+    learning_rate: 0.1
+    max_depth: 3
+    random_state: 42
