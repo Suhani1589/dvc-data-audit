@@ -20,7 +20,7 @@ from mlflow.tracking import MlflowClient
 mlflow.set_tracking_uri("sqlite:///mlflow.db")
 mlflow.set_registry_uri("sqlite:///mlflow.db")
 
-EXPERIMENT_NAME = "MP207-Mobile-Data"
+EXPERIMENT_NAME = config["mlflow"]["experiment_name"]
 MODEL_NAME = "MP207-Data-Usage"
 
 mlflow.set_experiment(EXPERIMENT_NAME)
