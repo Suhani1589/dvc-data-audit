@@ -1,3 +1,1 @@
-"""MP207 mobile data usage prediction package."""
-
-__all__ = ["config", "prediction"]
+"""Data checks and cleaning for MP207, Mobile Data Use (Kochi)."""
