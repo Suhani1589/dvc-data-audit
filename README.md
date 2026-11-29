@@ -2,9 +2,9 @@
 
 SCSE3040 MLOps mini-project for the Kochi Telecom Circle Office. The model predicts `gb_per_day` (GB of mobile data used in a day). This repository holds the data-lead work: DVC pointers for the raw files, the seven data checks, and the cleaning used before training.
 
-Members:
+Contributors:
 
-- S24CSEU1596 VIJVALKUMAR
+- Vijval Kumar (S24CSEU1596) - Service Lead
 - S24CSEU1589 SuhaniBhardwaj
 - S24CSEU1601 ARPIT.
 - S24CSEU1613 AnmolKakkar
