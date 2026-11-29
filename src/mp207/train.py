@@ -16,7 +16,8 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.ensemble import GradientBoostingRegressor
 from sklearn.metrics import mean_absolute_error
 from mlflow.tracking import MlflowClient
-
+with open("params.yaml", "r") as f:
+    config = yaml.safe_load(f)
 mlflow.set_tracking_uri("sqlite:///mlflow.db")
 mlflow.set_registry_uri("sqlite:///mlflow.db")
 
@@ -63,9 +64,6 @@ def build_preprocessor():
         ("numerical", numerical_pipeline, NUMERICAL_FEATURES),
         ("categorical", categorical_pipeline, CATEGORICAL_FEATURES)
     ])
-
-with open("params.yaml", "r") as f:
-    config = yaml.safe_load(f)
 def get_models():
     return {
         "LinearRegression": LinearRegression(
